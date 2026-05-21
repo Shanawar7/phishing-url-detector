@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Links Detector - Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/dashboard.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100">
+    <!-- Sidebar -->
+    <nav class="sidebar bg-gray-800 shadow-lg">
+        <div class="sidebar-brand p-4 border-b border-gray-700">
+            <div class="flex items-center">
+                <i class="fas fa-shield-alt text-blue-400 text-2xl mr-3"></i>
+                <span class="text-xl font-bold text-white">PhishGuard</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-link active flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('scan_history') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-history mr-3"></i>
+                        Scan History
+                    </a>
+                </li>   
+                <li>
+                    <a href="{{ url_for('analytics') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-chart-pie mr-3"></i>
+                        Dataset Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('settings') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-cog mr-3"></i>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header bg-gray-800 shadow-lg border-b border-gray-700 px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <button class="sidebar-toggle md:hidden text-gray-300 hover:text-white mr-4">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-white">Security Dashboard</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button class="notification-btn text-gray-300 hover:text-white p-2 rounded-full hover:bg-gray-700">
+                            <i class="fas fa-bell text-xl"></i>
+                           <span id="notificationCount" class="notification-badge bg-red-500 text-white text-xs rounded-full px-2 py-1">0</span>
+                        </button>
+                    </div>
+                    
+                    <!-- User Profile -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <div class="text-sm font-medium text-white">{{ session.username }}</div>
+                            <div class="text-xs text-gray-400">{{ session.email }}</div>
+                        </div>
+                        <div class="relative">
+                            <button class="profile-btn w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold hover:bg-blue-600">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <div class="profile-dropdown absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg border border-gray-700 hidden">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Profile</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Settings</a>
+                                <hr class="border-gray-700">
+                                <a href="/logout" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="content-area p-6">
+            <!-- Alert Container -->
+            <div id="alert-container" class="mb-6"></div>
+            
+            <!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+
+    <!-- Total Scans -->
+    <div class="stats-card bg-gradient-to-r from-blue-600 to-blue-700 p-6 rounded-lg shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-blue-100 text-sm font-medium">Total Scans</p>
+                <p class="text-white text-3xl font-bold" id="total-scans-count">0</p>
+            </div>
+            <div class="bg-blue-500 bg-opacity-30 p-3 rounded-full">
+                <i class="fas fa-search text-white text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safe Links -->
+    <div class="stats-card bg-gradient-to-r from-green-600 to-green-700 p-6 rounded-lg shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-green-100 text-sm font-medium">Safe Links</p>
+                <p class="text-white text-3xl font-bold" id="safe-links-count">0</p>
+            </div>
+            <div class="bg-green-500 bg-opacity-30 p-3 rounded-full">
+                <i class="fas fa-shield-alt text-white text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Threats Detected -->
+    <div class="stats-card bg-gradient-to-r from-red-600 to-red-700 p-6 rounded-lg shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-red-100 text-sm font-medium">Threats Detected</p>
+                <p class="text-white text-3xl font-bold" id="threats-detected-count">0</p>
+            </div>
+            <div class="bg-red-500 bg-opacity-30 p-3 rounded-full">
+                <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blocked Today -->
+    <div class="stats-card bg-gradient-to-r from-purple-600 to-purple-700 p-6 rounded-lg shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-purple-100 text-sm font-medium">Blocked Today</p>
+                <p class="text-white text-3xl font-bold" id="blocked-today-count">0</p>
+            </div>
+            <div class="bg-purple-500 bg-opacity-30 p-3 rounded-full">
+                <i class="fas fa-ban text-white text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+            
+            <!-- Quick Actions -->
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-white mb-4">Quick Actions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button class="quick-action-btn bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-lg transition-colors">
+                        <i class="fas fa-link text-2xl mb-2"></i>
+                        <div class="font-medium">Scan Single Link</div>
+                    </button>
+                    <button class="quick-action-btn bg-green-600 hover:bg-green-700 text-white p-4 rounded-lg transition-colors">
+                        <i class="fas fa-file-upload text-2xl mb-2"></i>
+                        <div class="font-medium">Bulk Scan</div>
+                    </button>
+                    <button class="quick-action-btn bg-purple-600 hover:bg-purple-700 text-white p-4 rounded-lg transition-colors">
+                        <i class="fas fa-download text-2xl mb-2"></i>
+                        <div class="font-medium">Download Report</div>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Charts and Recent Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8" id="chartsSection">
+
+    <!-- Threat Analysis Chart -->
+    <div class="chart-container bg-gray-800 p-6 rounded-lg shadow-lg relative">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-white">Threat Analysis (Last 7 Days)</h3>
+            <div class="flex items-center space-x-2 text-sm text-gray-400">
+                <div class="w-3 h-3 bg-red-500 rounded-full"></div><span>Phishing</span>
+                <div class="w-3 h-3 bg-green-500 rounded-full ml-4"></div><span>Legitimate</span>
+            </div>
+        </div>
+        <div id="threatChartLoader" class="flex justify-center items-center h-40">
+            <div class="loading-spinner"></div>
+        </div>
+        <canvas id="threatChart" class="hidden" height="200"></canvas>
+    </div>
+
+    <!-- Scan Results Distribution -->
+    <div class="chart-container bg-gray-800 p-6 rounded-lg shadow-lg relative">
+        <h3 class="text-lg font-bold text-white mb-4">Scan Results Distribution</h3>
+        <div id="scanChartLoader" class="flex justify-center items-center h-40">
+            <div class="loading-spinner"></div>
+        </div>
+        <canvas id="scanChart" class="hidden" height="200"></canvas>
+    </div>
+
+</div>
+
+            
+            <!-- Recent Scans -->
+            <!-- Recent Scans -->
+<div class="recent-scans bg-gray-800 p-6 rounded-lg shadow-lg">
+    <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-white">Recent Scans</h3>
+        <a href="#history" class="text-blue-400 hover:text-blue-300 text-sm">View All</a>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-700">
+                <tr>
+                    <th class="px-4 py-3 text-left text-gray-300">URL</th>
+                    <th class="px-4 py-3 text-left text-gray-300">Status</th>
+                    <th class="px-4 py-3 text-left text-gray-300">Risk Level</th>
+                    <th class="px-4 py-3 text-left text-gray-300">Scan Time</th>
+                    <th class="px-4 py-3 text-left text-gray-300">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="recentScansTable" class="divide-y divide-gray-700">
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-gray-400">
+                        <div class="loading-spinner mx-auto mb-2"></div>
+                        Loading recent scans...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>

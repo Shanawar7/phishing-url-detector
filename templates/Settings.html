@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - PhishGuard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body class="bg-gray-900 text-gray-100">
+    <!-- Sidebar -->
+    <nav class="sidebar bg-gray-800 shadow-lg">
+        <div class="sidebar-brand p-4 border-b border-gray-700">
+            <div class="flex items-center">
+                <i class="fas fa-shield-alt text-blue-400 text-2xl mr-3"></i>
+                <span class="text-xl font-bold text-white">PhishGuard</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('scan_history') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-history mr-3"></i>
+                        Scan History
+                    </a>
+                </li>  
+                <li>
+                    <a href="{{ url_for('analytics') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-chart-pie mr-3"></i>
+                        Dataset Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('settings') }}" class="sidebar-link active flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-cog mr-3"></i>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header bg-gray-800 shadow-lg border-b border-gray-700 px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <button class="sidebar-toggle md:hidden text-gray-300 hover:text-white mr-4">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-white">Settings</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button class="notification-btn text-gray-300 hover:text-white p-2 rounded-full hover:bg-gray-700">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="notification-badge bg-red-500 text-white text-xs rounded-full px-2 py-1">3</span>
+                        </button>
+                    </div>
+                    
+                    <!-- User Profile -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <div class="text-sm font-medium text-white">{{ session.username }}</div>
+                            <div class="text-xs text-gray-400">{{ session.email }}</div>
+                        </div>
+                        <div class="relative">
+                            <button class="profile-btn w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold hover:bg-blue-600">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <div class="profile-dropdown absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg border border-gray-700 hidden">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Profile</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Settings</a>
+                                <hr class="border-gray-700">
+                                <a href="{{ url_for('logout') }}" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Settings Content -->
+        <div class="content-area p-6">
+            <!-- Account Information -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-6">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <i class="fas fa-user-circle text-blue-400 mr-3"></i>
+                    Account Information
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-user text-blue-400 mr-2"></i>
+                            <span class="text-gray-300 text-sm">Username</span>
+                        </div>
+                        <p class="text-white font-medium">{{ user.username if user.username else 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-envelope text-green-400 mr-2"></i>
+                            <span class="text-gray-300 text-sm">Email</span>
+                        </div>
+                        <p class="text-white font-medium">{{ user.email if user.email else 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-calendar-alt text-purple-400 mr-2"></i>
+                            <span class="text-gray-300 text-sm">Account Created</span>
+                        </div>
+                        <p class="text-white font-medium">{{ user.created_at if user.created_at else 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-clock text-yellow-400 mr-2"></i>
+                            <span class="text-gray-300 text-sm">Last Login</span>
+                        </div>
+                        <p class="text-white font-medium">{{ user.last_login if user.last_login else 'N/A' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password Change -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-6">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <i class="fas fa-key text-yellow-400 mr-3"></i>
+                    Change Password
+                </h2>
+                
+                <!-- Alerts -->
+                <div class="alert alert-success mb-4 hidden" id="passwordSuccessAlert">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span></span>
+                </div>
+                <div class="alert alert-danger mb-4 hidden" id="passwordErrorAlert">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span></span>
+                </div>
+                
+                <form id="passwordForm" class="space-y-4">
+                    <div class="form-group">
+                        <label for="currentPassword" class="block text-sm font-medium text-gray-300 mb-2">Current Password</label>
+                        <input type="password" id="currentPassword" name="currentPassword" required 
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newPassword" class="block text-sm font-medium text-gray-300 mb-2">New Password</label>
+                        <input type="password" id="newPassword" name="newPassword" required minlength="6"
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword" class="block text-sm font-medium text-gray-300 mb-2">Confirm New Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6"
+                               class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+                    </div>
+                    
+                    <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                        <i class="fas fa-lock mr-2"></i>Change Password
+                    </button>
+                </form>
+            </div>
+
+            <!-- Data & Privacy -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-6">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <i class="fas fa-shield-alt text-green-400 mr-3"></i>
+                    Data & Privacy
+                </h2>
+                
+                <p class="text-gray-300 mb-4">Download your data or export your account information for privacy compliance.</p>
+                
+                <div class="flex flex-wrap gap-3">
+                    <a href="/download_scan_history" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
+                        <i class="fas fa-download mr-2"></i>Download Scan History (CSV)
+                    </a>
+                    <a href="/export_account_data" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                        <i class="fas fa-file-export mr-2"></i>Export Account Data (JSON)
+                    </a>
+                </div>
+            </div>
+
+            <!-- Notifications Settings -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-6">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <i class="fas fa-bell text-purple-400 mr-3"></i>
+                    Notification Settings
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <label class="text-white font-medium">Email Notifications</label>
+                            <p class="text-gray-400 text-sm">Receive email alerts for phishing detections</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <label class="text-white font-medium">Browser Notifications</label>
+                            <p class="text-gray-400 text-sm">Show desktop notifications for security alerts</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <label class="text-white font-medium">Weekly Reports</label>
+                            <p class="text-gray-400 text-sm">Receive weekly security summary reports</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="bg-red-900 bg-opacity-20 border border-red-500 p-6 rounded-lg shadow-lg">
+                <h2 class="text-xl font-bold text-red-400 mb-4 flex items-center">
+                    <i class="fas fa-exclamation-triangle mr-3"></i>
+                    Danger Zone
+                </h2>
+                
+                <p class="text-gray-300 mb-4">Once you delete your account, there is no going back. This action will permanently delete your account and all associated data.</p>
+                
+                <button onclick="showDeleteModal()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors">
+                    <i class="fas fa-trash mr-2"></i>Delete Account
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Account Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-red-400">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    Confirm Account Deletion
+                </h3>
+                <button onclick="hideDeleteModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <p class="text-gray-300 mb-4">This action cannot be undone. All your data will be permanently deleted.</p>
+            
+            <div class="alert alert-danger mb-4 hidden" id="deleteErrorAlert">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <span></span>
+            </div>
+            
+            <form id="deleteForm" class="space-y-4">
+                <div class="form-group">
+                    <label for="deletePassword" class="block text-sm font-medium text-gray-300 mb-2">Enter your password to confirm:</label>
+                    <input type="password" id="deletePassword" name="password" required 
+                           class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-red-500">
+                </div>
+                
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="hideDeleteModal()" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors">
+                        Delete Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Password change form handler
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                currentPassword: formData.get('currentPassword'),
+                newPassword: formData.get('newPassword'),
+                confirmPassword: formData.get('confirmPassword')
+            };
+            
+            // Validate passwords match
+            if (data.newPassword !== data.confirmPassword) {
+                showAlert('passwordErrorAlert', 'New passwords do not match');
+                return;
+            }
+            
+            // Hide previous alerts
+            hideAlert('passwordSuccessAlert');
+            hideAlert('passwordErrorAlert');
+            
+            try {
+                const response = await fetch('/change_password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('passwordSuccessAlert', result.message);
+                    e.target.reset();
+                } else {
+                    showAlert('passwordErrorAlert', result.error);
+                }
+            } catch (error) {
+                showAlert('passwordErrorAlert', 'Network error. Please try again.');
+            }
+        });
+        
+        // Delete account modal functions
+        function showDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+        
+        function hideDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+            document.getElementById('deleteForm').reset();
+            hideAlert('deleteErrorAlert');
+        }
+        
+        // Delete account form handler
+        document.getElementById('deleteForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                password: formData.get('password')
+            };
+            
+            hideAlert('deleteErrorAlert');
+            
+            try {
+                const response = await fetch('/delete_account', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('Account deleted successfully. You will be redirected to the login page.');
+                    window.location.href = '/';
+                } else {
+                    showAlert('deleteErrorAlert', result.error);
+                }
+            } catch (error) {
+                showAlert('deleteErrorAlert', 'Network error. Please try again.');
+            }
+        });
+        
+        // Alert helper functions
+        function showAlert(alertId, message) {
+            const alert = document.getElementById(alertId);
+            alert.querySelector('span').textContent = message;
+            alert.classList.remove('hidden');
+        }
+        
+        function hideAlert(alertId) {
+            document.getElementById(alertId).classList.add('hidden');
+        }
+        
+        // Close modal when clicking outside
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideDeleteModal();
+            }
+        });
+    </script>
+</body>
+</html>

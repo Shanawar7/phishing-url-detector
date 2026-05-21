@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Links Detector - Dataset Analytics</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/dashboard.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100">
+    <!-- Sidebar -->
+    <nav class="sidebar bg-gray-800 shadow-lg">
+        <div class="sidebar-brand p-4 border-b border-gray-700">
+            <div class="flex items-center">
+                <i class="fas fa-shield-alt text-blue-400 text-2xl mr-3"></i>
+                <span class="text-xl font-bold text-white">PhishGuard</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('scan_history') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-history mr-3"></i>
+                        Scan History
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('analytics') }}" class="sidebar-link active flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-chart-pie mr-3"></i>
+                        Dataset Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('settings') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-cog mr-3"></i>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header bg-gray-800 shadow-lg border-b border-gray-700 px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <button class="sidebar-toggle md:hidden text-gray-300 hover:text-white mr-4">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-white">Dataset Analytics & EDA</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- User Profile -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <div class="text-sm font-medium text-white">{{ session.username }}</div>
+                            <div class="text-xs text-gray-400">{{ session.email }}</div>
+                        </div>
+                        <div class="relative">
+                            <button class="profile-btn w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold hover:bg-blue-600">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <div class="profile-dropdown absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg border border-gray-700 hidden">
+                                <a href="/logout" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Analytics Content -->
+        <div class="content-area p-6">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-white mb-2">Exploratory Data Analysis (EDA)</h2>
+                <p class="text-gray-400">Visualizations representing the dataset used to train the machine learning model.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Target Distribution -->
+                <div class="chart-container bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-lg font-bold text-white mb-4">Class Distribution</h3>
+                    <img src="/static/images/target_distribution.png" alt="Class Distribution" class="w-full rounded-lg border border-gray-700">
+                    <p class="mt-4 text-sm text-gray-400">This chart shows the balance between legitimate and phishing URLs in the training dataset.</p>
+                </div>
+
+                <!-- URL Length Comparison -->
+                <div class="chart-container bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-lg font-bold text-white mb-4">URL Length Comparison</h3>
+                    <img src="/static/images/url_length_distribution.png" alt="URL Length" class="w-full rounded-lg border border-gray-700">
+                    <p class="mt-4 text-sm text-gray-400">Comparing the distribution of URL lengths between phishing and legitimate links.</p>
+                </div>
+
+                <!-- Phishing Hints -->
+                <div class="chart-container bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-lg font-bold text-white mb-4">Phishing Keywords Distribution</h3>
+                    <img src="/static/images/phishing_hints_boxplot.png" alt="Phishing Hints" class="w-full rounded-lg border border-gray-700">
+                    <p class="mt-4 text-sm text-gray-400">A boxplot showing the frequency of phishing keywords (like 'login', 'secure', 'update') in both classes.</p>
+                </div>
+
+                <!-- Correlation Matrix -->
+                <div class="chart-container bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-lg font-bold text-white mb-4">Top Feature Correlations</h3>
+                    <img src="/static/images/correlation_matrix.png" alt="Correlation Matrix" class="w-full rounded-lg border border-gray-700">
+                    <p class="mt-4 text-sm text-gray-400">Heatmap showing how the top 10 most important features correlate with each other and the target variable.</p>
+                </div>
+            </div>
+            
+            <!-- Descriptive Stats Download/View -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-white">Descriptive Statistics</h3>
+                    <a href="/static/descriptive_statistics.txt" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition-colors text-sm font-medium">
+                        <i class="fas fa-external-link-alt mr-2"></i>View Full Report
+                    </a>
+                </div>
+                <p class="text-sm text-gray-400">Detailed numerical statistics (count, mean, std, min, max, percentiles) for all features in the dataset.</p>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Simple sidebar toggle script
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.querySelector('.sidebar-toggle');
+            const sidebar = document.querySelector('.sidebar');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                });
+            }
+            
+            const profileBtn = document.querySelector('.profile-btn');
+            const profileDropdown = document.querySelector('.profile-dropdown');
+            
+            if (profileBtn) {
+                profileBtn.addEventListener('click', function() {
+                    profileDropdown.classList.toggle('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

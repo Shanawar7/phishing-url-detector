@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan History - PhishGuard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body class="bg-gray-900 text-gray-100">
+    <!-- Sidebar -->
+    <nav class="sidebar bg-gray-800 shadow-lg">
+        <div class="sidebar-brand p-4 border-b border-gray-700">
+            <div class="flex items-center">
+                <i class="fas fa-shield-alt text-blue-400 text-2xl mr-3"></i>
+                <span class="text-xl font-bold text-white">PhishGuard</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('scan_history') }}" class="sidebar-link active flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-history mr-3"></i>
+                        Scan History
+                    </a>
+                </li>  
+                <li>
+                    <a href="{{ url_for('analytics') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-chart-pie mr-3"></i>
+                        Dataset Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('settings') }}" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-cog mr-3"></i>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header bg-gray-800 shadow-lg border-b border-gray-700 px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <button class="sidebar-toggle md:hidden text-gray-300 hover:text-white mr-4">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-white">Scan History</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button class="notification-btn text-gray-300 hover:text-white p-2 rounded-full hover:bg-gray-700">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="notification-badge bg-red-500 text-white text-xs rounded-full px-2 py-1">3</span>
+                        </button>
+                    </div>
+                    
+                    <!-- User Profile -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <div class="text-sm font-medium text-white">{{ session.username }}</div>
+                            <div class="text-xs text-gray-400">{{ session.email }}</div>
+                        </div>
+                        <div class="relative">
+                            <button class="profile-btn w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold hover:bg-blue-600">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <div class="profile-dropdown absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg border border-gray-700 hidden">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Profile</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Settings</a>
+                                <hr class="border-gray-700">
+                                <a href="{{ url_for('logout') }}" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="content-area p-6">
+            <!-- Stats Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-search text-blue-400 text-2xl mr-3"></i>
+                        <div>
+                            <p class="text-gray-400 text-sm">Total Scans</p>
+                            <p class="text-white text-2xl font-bold">{{ scans|length }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-shield-alt text-green-400 text-2xl mr-3"></i>
+                        <div>
+                            <p class="text-gray-400 text-sm">Safe Links</p>
+                            <p class="text-white text-2xl font-bold">{{ scans|selectattr('resultofscan', 'equalto','Legitimate')|list|length }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-red-400 text-2xl mr-3"></i>
+                        <div>
+                            <p class="text-gray-400 text-sm">Threats Detected</p>
+                            <p class="text-white text-2xl font-bold">{{ scans|selectattr('resultofscan', 'equalto', 'Phishing')|list|length }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search and Filter -->
+            <div class="bg-gray-800 p-4 rounded-lg shadow-lg mb-6">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <input type="text" id="searchInput" placeholder="Search URLs..." class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="statusFilter" class="p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-blue-500">
+                            <option value="">All Status</option>
+                            <option value="Safe">Safe</option>
+                            <option value="Malicious">Malicious</option>
+                            <option value="Suspicious">Suspicious</option>
+                        </select>
+                        <button id="clearFilters" class="px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                            <i class="fas fa-times mr-2"></i>Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Scan History Table -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-white">Your Scan History</h2>
+                    <a href="/download_scan_history" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-download mr-2"></i> Export CSV
+                    </a>
+                </div>              
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm" id="historyTable">
+                        <thead class="bg-gray-700">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-gray-300">Date & Time</th>
+                                <th class="px-4 py-3 text-left text-gray-300">Scanned URL</th>
+                                <th class="px-4 py-3 text-left text-gray-300">Status</th>
+                                <th class="px-4 py-3 text-left text-gray-300">Details</th>
+                                <th class="px-4 py-3 text-left text-gray-300">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-700">
+                            {% for scan in scans %}
+                            <tr class="hover:bg-gray-700 transition-colors">
+                                <td class="px-4 py-3 text-gray-300">
+                                    {{ scan['date'][:19] if scan['date'] else 'N/A' }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-gray-300 truncate max-w-xs" title="{{ scan['scanlink'] }}">
+                                        {{ scan['scanlink'] }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if scan['resultofscan'] == 'Legitimate' %}
+                                        <span class="bg-green-500 text-white px-2 py-1 rounded-full text-xs">
+                                            <i class="fas fa-shield-alt mr-1"></i>Legitimate
+                                        </span>
+                                    {% elif scan['resultofscan'] == 'Phishing' %}
+                                        <span class="bg-red-500 text-white px-2 py-1 rounded-full text-xs">
+                                            <i class="fas fa-exclamation-triangle mr-1"></i>Phishing
+                                        </span>
+                                    {% else %}
+                                        <span class="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs">
+                                            <i class="fas fa-question mr-1"></i>{{ scan['resultofscan'] }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-xs text-gray-400 truncate max-w-xs" title="{{ scan['details'] }}">
+                                        {{ scan['details'] if scan['details'] else 'No details available' }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-400 hover:text-blue-300 p-1" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="text-green-400 hover:text-green-300 p-1" title="Re-scan">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                        {% if scan['resultofscan'] == 'Phishing' %}
+                                        <button class="text-red-400 hover:text-red-300 p-1" title="Report">
+                                            <i class="fas fa-flag"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="px-4 py-8 text-center text-gray-400">
+                                    <i class="fas fa-history text-4xl mb-4"></i>
+                                    <p class="text-lg">No scans found.</p>
+                                    <p class="text-sm">Start scanning URLs to see your history here.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination (if needed) -->
+                {% if scans|length > 0 %}
+                <div class="mt-6 flex justify-between items-center">
+                    <div class="text-sm text-gray-400">
+                        Showing {{ scans|length }} scan(s)
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600">Previous</button>
+                        <button class="px-3 py-1 bg-blue-600 text-white rounded">1</button>
+                        <button class="px-3 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600">Next</button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript for filtering -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            const clearFiltersBtn = document.getElementById('clearFilters');
+            const table = document.getElementById('historyTable');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+            function filterTable() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const statusValue = statusFilter.value;
+
+                for (let i = 0; i < rows.length; i++) {
+                    const row = rows[i];
+                    const url = row.cells[1].textContent.toLowerCase();
+                    const status = row.cells[2].textContent.trim();
+                    
+                    const matchesSearch = url.includes(searchTerm);
+                    const matchesStatus = !statusValue || status.includes(statusValue);
+                    
+                    if (matchesSearch && matchesStatus) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            }
+
+            searchInput.addEventListener('input', filterTable);
+            statusFilter.addEventListener('change', filterTable);
+            
+            clearFiltersBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                statusFilter.value = '';
+                filterTable();
+            });
+        });
+    </script>
+</body>
+</html>

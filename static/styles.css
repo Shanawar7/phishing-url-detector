@@ -1,0 +1,162 @@
+/* Dashboard Theme CSS for Login/Signup */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    min-height: 100vh;
+}
+
+.form-container {
+    background: transparent;
+    min-height: 100vh;
+}
+
+.card-custom {
+    backdrop-filter: blur(20px);
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 16px;
+    box-shadow: 0 20px 25px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.8s ease-out;
+}
+
+.btn-custom {
+    background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+    border: none;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+}
+
+.btn-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+}
+
+.form-control {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #e2e8f0;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    border-radius: 8px;
+}
+
+.form-control:focus {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 0.2rem rgba(96, 165, 250, 0.25);
+    color: #f1f5f9;
+}
+
+.form-control::placeholder {
+    color: #94a3b8;
+}
+
+.tab-button {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    transition: all 0.3s ease;
+    padding: 10px 20px;
+    border-radius: 8px;
+}
+
+.tab-button.active {
+    color: #f1f5f9;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.tab-button:hover {
+    color: #e2e8f0;
+    background: rgba(30, 41, 59, 0.6);
+}
+
+.alert-custom {
+    backdrop-filter: blur(10px);
+    background: rgba(127, 29, 29, 0.8);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    border-radius: 8px;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.alert-success {
+    background: rgba(20, 83, 45, 0.8);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #86efac;
+}
+
+/* Animations */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Form transitions */
+#login-form,
+#signup-form {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Hover effects */
+.card-custom:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 35px rgba(0, 0, 0, 0.4);
+}
+
+/* Focus states */
+.form-control:focus {
+    transform: scale(1.02);
+}
+
+/* Button loading state */
+.btn-custom:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card-custom {
+        margin: 20px;
+    }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(31, 41, 55, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.5);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 130, 246, 0.7);
+}
